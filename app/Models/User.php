@@ -2,31 +2,40 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    protected $table = 'kullanicilar';
+
+    public $timestamps = false;
+
+    protected $fillable = [
+        'ad_soyad', 'tc_no', 'eposta', 'telefon', 'dogum_tarihi', 'sifre', 'rol',
+    ];
+
+    protected $hidden = ['sifre'];
+
     protected function casts(): array
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return ['sifre' => 'hashed'];
+    }
+
+    public function getAuthPassword()
+    {
+        return $this->sifre;
+    }
+
+    public function doktor()
+    {
+        return $this->hasOne(Doktor::class, 'kullanici_id');
+    }
+
+    public function randevular()
+    {
+        return $this->hasMany(Randevu::class, 'hasta_id');
     }
 }
