@@ -14,7 +14,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo('/giris');
         $middleware->redirectUsersTo('/panel');
-        //
+        $middleware->alias([
+        'rol' => \App\Http\Middleware\RolKontrol::class,
+    ]);
+    
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

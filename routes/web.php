@@ -23,4 +23,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/panel', function () {
         return view('panel');
     })->name('panel');
+
+    Route::get('/admin-test', function () {
+        return 'Admin sayfasi: sadece admin gorebilir.';
+    })->middleware('rol:admin');
+
+    Route::get('/doktor-test', function () {
+        return 'Doktor sayfasi: sadece doktor gorebilir.';
+    })->middleware('rol:doktor');
 });
