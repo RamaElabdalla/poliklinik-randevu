@@ -84,5 +84,8 @@ class DatabaseSeeder extends Seeder
         DB::table('randevu_notlari')->insert([
             'randevu_id' => $r1, 'not_metni' => 'Hasta tansiyon kontrolu icin geldi. 2 hafta sonra tekrar kontrol.',
         ]);
+
+        // Gercek isimli ek kullanicilar
+        $this->call(IsimSeeder::class);
     }
 }

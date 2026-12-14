@@ -7,10 +7,11 @@
     <p>Rolunuz: <strong>{{ auth()->user()->rol }}</strong></p>
 
     @if (auth()->user()->rol === 'hasta')
-        <p>Hasta paneli: randevu alma ekranlari bir sonraki adimda eklenecek.</p>
-    @elseif (auth()->user()->rol === 'doktor')
-        <p>Doktor paneli: randevu yonetimi bir sonraki adimda eklenecek.</p>
+<p><a href="{{ route('hasta.randevu-al') }}">Randevu Al</a></p>
+<p><a href="{{ route('hasta.randevular') }}">Randevularim ve Doktor Notlari</a></p>    @elseif (auth()->user()->rol === 'doktor')
+<p><a href="{{ route('doktor.randevular') }}">Randevularim ve Notlar</a></p>
     @else
-        <p>Admin paneli: uzmanlik ve doktor yonetimi bir sonraki adimda eklenecek.</p>
-    @endif
+<p><a href="{{ route('admin.uzmanliklar.index') }}">Uzmanliklari Yonet</a></p>
+<p><a href="{{ route('admin.doktorlar.index') }}">Doktorlari Yonet</a></p>
+@endif
 @endsection
