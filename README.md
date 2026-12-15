@@ -7,10 +7,11 @@ Tum veriler sentetiktir.
 - Hasta: kayit, giris, uzmanliga gore doktor secimi, bos saatlerden randevu, gecmis randevu ve doktor notlari
 - Doktor: calisma saati ve izin tanimlama, randevuyu onaylama/tamamlama/iptal, not ekleme
 - Admin: uzmanlik ve doktor yonetimi (CRUD)
-- REST API (Sanctum token) ve Postman koleksiyonu
+- REST API (Sanctum token) ve Postman testleri
 
 ## Tablolar (3NF)
 kullanicilar, uzmanliklar, doktorlar, doktor_takvimleri, randevular, randevu_notlari
+
 ER diyagrami: docs/er-diyagrami.png
 
 ## Tasarim Kararlari
@@ -26,12 +27,12 @@ ER diyagrami: docs/er-diyagrami.png
 | Index: hasta_id, (doktor_id, randevu_tarihi) | Gecmis randevu ve bos saat sorgulari hizlanir |
 
 ## Guvenlik
-- Parametreli sorgular (Eloquent / Query Builder), SQL injection korumasi
-- Blade {{ }} ile cikti kacisi, XSS korumasi
-- @csrf ile CSRF korumasi
+- Parametreli sorgular (Eloquent / Query Builder): SQL injection korumasi
+- Blade {{ }} cikti kacisi: XSS korumasi
+- @csrf: CSRF korumasi
 - Rol bazli yetkilendirme (middleware rol:admin|doktor|hasta), yetkisiz erisimde 403
 - Oturum yenileme (session regenerate)
-- Kayitta rol sabit hasta, disaridan rol gonderilemez
+- Kayitta rol sabit hasta
 
 ## Kurulum
 1. PHP 8.3+, Composer, PostgreSQL kur
@@ -51,4 +52,5 @@ ER diyagrami: docs/er-diyagrami.png
 ## REST API
 POST /api/giris, GET /api/uzmanliklar, GET /api/doktorlar, GET /api/doktorlar/{id}/bos-saatler,
 GET|POST /api/randevular, PATCH|DELETE /api/randevular/{id}
-Kodlar: 200, 201, 401, 403, 404, 409 (cakisma), 422 (dogrulama)
+
+Durum kodlari: 200, 201, 401, 403, 404, 409 (cakisma), 422 (dogrulama)
