@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Doktor;
 use App\Models\Uzmanlik;
 use App\Models\User;
+use App\Support\Telefon;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -35,16 +36,17 @@ class DoktorController extends Controller
             'uzmanlik_id' => ['required', 'exists:uzmanliklar,id'],
             'unvan'       => ['nullable', 'string', 'max:30'],
             'oda_no'      => ['nullable', 'string', 'max:10'],
-            'telefon'     => ['nullable', 'string', 'max:20'],
-        ]);
+        ] + Telefon::kurallar(), Telefon::mesajlar());
 
-        // Transaction: kullanici ve doktor birlikte olusur, biri basarisizsa ikisi de geri alinir
-        DB::transaction(function () use ($veri) {
+        $telefon = Telefon::birlestir($veri['ulke_kodu'], $veri['telefon']);
+
+        // Transaction: kullanıcı ve doktor birlikte oluşur, biri başarısızsa ikisi de geri alınır
+        DB::transaction(function () use ($veri, $telefon) {
             $kullanici = User::create([
                 'ad_soyad' => $veri['ad_soyad'],
                 'tc_no'    => $veri['tc_no'],
                 'eposta'   => $veri['eposta'],
-                'telefon'  => $veri['telefon'] ?? null,
+                'telefon'  => $telefon,
                 'sifre'    => $veri['sifre'],
                 'rol'      => 'doktor',
             ]);
@@ -54,7 +56,7 @@ class DoktorController extends Controller
                 'uzmanlik_id'  => $veri['uzmanlik_id'],
                 'unvan'        => $veri['unvan'] ?? null,
                 'oda_no'       => $veri['oda_no'] ?? null,
-                'telefon'      => $veri['telefon'] ?? null,
+                'telefon'      => $telefon,
             ]);
         });
 
@@ -75,12 +77,16 @@ class DoktorController extends Controller
             'uzmanlik_id' => ['required', 'exists:uzmanliklar,id'],
             'unvan'       => ['nullable', 'string', 'max:30'],
             'oda_no'      => ['nullable', 'string', 'max:10'],
-            'telefon'     => ['nullable', 'string', 'max:20'],
+        ] + Telefon::kurallar(), Telefon::mesajlar());
+
+        $doktor->update([
+            'uzmanlik_id' => $veri['uzmanlik_id'],
+            'unvan'       => $veri['unvan'] ?? null,
+            'oda_no'      => $veri['oda_no'] ?? null,
+            'telefon'     => Telefon::birlestir($veri['ulke_kodu'], $veri['telefon']),
         ]);
 
-        $doktor->update($veri);
-
-        return redirect()->route('admin.doktorlar.index')->with('basari', 'Doktor guncellendi.');
+        return redirect()->route('admin.doktorlar.index')->with('basari', 'Doktor güncellendi.');
     }
 
     public function destroy(Doktor $doktor)
@@ -88,7 +94,7 @@ class DoktorController extends Controller
         try {
             $doktor->delete();
         } catch (QueryException $e) {
-            return back()->withErrors(['silme' => 'Bu doktorun randevulari var, silinemez.']);
+            return back()->withErrors(['silme' => 'Bu doktorun randevuları var, silinemez.']);
         }
 
         return redirect()->route('admin.doktorlar.index')->with('basari', 'Doktor silindi.');
